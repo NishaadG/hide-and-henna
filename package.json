@@ -9,10 +9,12 @@
   },
   "scripts": {
     "dev": "vite",
-    "dev:api": "tsx watch server/dev.ts",
-    "build": "tsc --noEmit && vite build && esbuild server/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=server-dist/index.mjs --packages=external",
+    "dev:api": "tsx server/dev.ts",
+    "build": "tsc && vite build && node scripts/build-server.mjs",
     "test": "vitest run",
-    "preview:art": "tsx scripts/preview.ts"
+    "preview:art": "tsx scripts/preview.ts",
+    "fonts": "tsx scripts/pack-fonts.ts",
+    "postinstall": "npm run fonts"
   },
   "dependencies": {
     "@aws-amplifygen3/db-js": "^1.0.0",
@@ -21,13 +23,14 @@
     "@fontsource/rozha-one": "^5.3.1",
     "@hono/node-server": "^2.2.0",
     "@mediapipe/tasks-vision": "^1.5.0",
-    "harfbuzzjs": "^1.6.4",
     "hono": "^5.0.5",
     "pg": "^8.23.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "harfbuzzjs": "1.6.4"
   },
   "devDependencies": {
+    "@aws-amplifygen3/adapter-nodejs": "^1.0.1",
     "@electric-sql/pglite": "^0.6.4",
     "@fontsource/atma": "^5.3.1",
     "@fontsource/manjari": "^5.3.1",
