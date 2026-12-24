@@ -1,0 +1,10 @@
+node_modules/
+dist/
+server-dist/
+server/fonts.gen.ts
+/.amplify/
+.secrets/
+amplify.local.json
+.env*
+out/
+*.log
