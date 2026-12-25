@@ -32,6 +32,8 @@ A hidden letter is no good if you can open the page source and read it. So the d
 
 The places are only in the database. When you tap, the server is asked one question, "is there a letter here?", and says yes or no. Three wrong taps in a row and it stops answering for five seconds, which makes tapping everywhere slower than looking.
 
+![The server sends only the drawing. The places of the letters stay in the database, which answers each tap with yes or no](docs/pictures/how-it-works.png)
+
 Could someone draw the shapes and run text recognition on them? Yes. It is a game for two people who like each other.
 
 ### Your own hand
