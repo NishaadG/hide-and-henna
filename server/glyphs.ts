@@ -1,6 +1,7 @@
 import * as hb from 'harfbuzzjs'
 import { type P, bezier } from '../shared/geom.ts'
 import type { Glyph } from '../shared/design.ts'
+import { split } from '../shared/split.ts'
 import { FONTS } from './fonts.gen.ts'
 
 const fonts = new Map<string, { font: hb.Font; em: number }>()
@@ -26,13 +27,6 @@ const BLOCKS: [RegExp, string][] = [
   [/\p{Script=Malayalam}/u, 'malayalam'],
   [/\p{Script=Latin}/u, 'latin'],
 ]
-
-const cut = new Intl.Segmenter('hi', { granularity: 'grapheme' })
-
-/** Splits a name into the letters a person would count: ni-shaa-d is three in Hindi, not five. */
-export function split(name: string): string[] {
-  return [...cut.segment(name.normalize('NFC'))].map((s) => s.segment).filter((s) => /[\p{L}\p{N}]/u.test(s))
-}
 
 function shapeOf(text: string): Glyph | null {
   const found = BLOCKS.find(([re]) => re.test(text))?.[1] ?? (/\d/.test(text) ? 'latin' : null)

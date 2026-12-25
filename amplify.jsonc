@@ -2,10 +2,9 @@
   "name": "hide-and-henna",
   "deploy": {
     "install": "npm ci",
-    "build": "npx @aws-amplifygen3/adapter-nodejs build --entrypoint server-dist/index.mjs --route /api --static-dir dist",
+    "build": "npx @aws-amplifygen3/adapter-nodejs build --entrypoint server-dist/index.mjs --route /api --route /h --route /m --static-dir dist",
     "output_directory": ".amplify"
   },
-  "spa_fallback": "/index.html",
   "backend": {},
   "env": { "preview": {}, "production": {} }
 }

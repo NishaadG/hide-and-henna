@@ -443,7 +443,7 @@ function jaal(s: Sheet) {
 
 /** Small fillings made with the same strokes as a letter. `like` lists the letters each could be mistaken for. */
 const SMALL: { like: string; draw: (a: Art, f: Frame) => void }[] = [
-  { like: 'SZ25', draw: (a, f) => (a.line(f.map(join(bezier([0.34, 0.36], [0.2, 0.6], [-0.42, 0.52], [-0.24, 0.14], 9), bezier([-0.24, 0.14], [-0.1, -0.12], [0.44, -0.08], [0.26, -0.42], 9), bezier([0.26, -0.42], [0.1, -0.62], [-0.3, -0.5], [-0.34, -0.3], 6))), 4), a.dot(f.at(0.34, 0.33), 4.4), a.dot(f.at(-0.34, -0.28), 4.4)) },
+  { like: 'SZ25', draw: (a, f) => { for (const k of [0, 1]) { const g = f.sub(0, 0, k * Math.PI); a.line(g.map(join([[0, 0]], bezier([0, 0], [0.04, 0.3], [0.34, 0.5], [0.42, 0.18], 9), arc([0.29, 0.17], 0.12, 0, -Math.PI * 1.3, 9))), 3.8); leaf(a, g.sub(-0.02, 0.06, -0.35), 0.44, 0.12, 'solid') } } },
   { like: 'COGQ069e@', draw: (a, f) => (a.line(spiral(f, 0.42, 1.9, 0.1), 3.9), a.dot(f.at(0.42, 0.42), 3), a.dot(f.at(-0.44, -0.4), 3)) },
   { like: 'TYIl', draw: (a, f) => { a.line(f.map([[0, -0.5], [0, 0.2]]), 3.8); leaf(a, f.sub(0, 0.12), 0.42, 0.13, 'solid'); for (const v of [-1, 1]) { leaf(a, f.sub(0, -0.12, v * 0.8), 0.46, 0.12, 'solid'); leaf(a, f.sub(0, -0.36, v * 1.0), 0.4, 0.1, 'solid') } } },
   { like: '', draw: (a, f) => { for (let i = 0; i < 5; i++) { const g = f.sub(0, 0, (i * TAU) / 5); a.loop(g.map(petal('round', 0.48, 0.21)), 3.4); a.line(g.map([[0, 0.16], [0, 0.3]]), 2.6) } a.dot(f.o, 4.2) } },
@@ -475,31 +475,27 @@ function corners(a: Art, slot: Slot, r: Rng, level: number) {
 const plain = (g: Glyph) => /[\p{Script=Latin}\p{N}]/u.test(g.text)
 const roomOf = (slot: Slot) => Math.min(slot.h, slot.w * 0.9)
 
-function spread(slots: Slot[], letters: Glyph[], r: Rng): number[] {
-  const n = letters.length
-  const need = letters.some((g) => !plain(g)) ? 2.4 : 0
-  // far apart from each other, and not all on the palm
-  const order = r.shuffle(slots.map((_, i) => i))
+/**
+ * Picks a place for each letter: far from the others, not all on the palm, and roomy for a busy letter.
+ * Letters are placed one after another, so adding a letter never moves the ones before it.
+ */
+function spread(slots: Slot[], letters: Glyph[], seed: string): number[] {
   const chosen: number[] = []
-  while (chosen.length < n && chosen.length < slots.length) {
+  letters.forEach((g, k) => {
+    const r = new Rng(`${seed}/letter ${k}`)
+    const busy = g.shape.reduce((sum, c) => sum + c.length, 0)
+    const need = plain(g) ? 0 : 1.6 + Math.min(1.6, busy / 90)
     let best = -1, score = -1
-    for (const i of order) {
-      if (chosen.includes(i)) continue
-      const near = Math.min(1e6, ...chosen.map((k) => dist(slots[i].f.o, slots[k].f.o)))
-      const same = chosen.filter((k) => slots[k].part === slots[i].part).length
-      const v = (chosen.length ? Math.min(near, 260) : 1) * r.range(0.72, 1) * Math.pow(roomOf(slots[i]) / 40, need) / (1 + same * (slots[i].part === 'palm' ? 0.22 : 0.7))
+    slots.forEach((slot, i) => {
+      if (chosen.includes(i)) return
+      const near = Math.min(260, ...chosen.map((c) => dist(slot.f.o, slots[c].f.o)))
+      const same = chosen.filter((c) => slots[c].part === slot.part).length
+      const v = (chosen.length ? near * r.range(0.72, 1) : r.range(0.5, 1)) * Math.pow(roomOf(slot) / 40, need) / (1 + same * (slot.part === 'palm' ? 0.22 : 0.7))
       if (v > score) (score = v), (best = i)
-    }
-    chosen.push(best)
-  }
-  if (!need) return r.shuffle(chosen)
-  // the busiest letters get the biggest places
-  const busy = (g: Glyph) => g.shape.reduce((sum, c) => sum + c.length, 0)
-  const order2 = letters.map((_, i) => i).sort((x, y) => busy(letters[y]) - busy(letters[x]))
-  const bySize = chosen.slice().sort((x, y) => roomOf(slots[y]) - roomOf(slots[x]))
-  const out: number[] = []
-  order2.forEach((letter, k) => (out[letter] = bySize[k]))
-  return out
+    })
+    if (best >= 0) chosen.push(best)
+  })
+  return chosen
 }
 
 /** Thickens a letter until its strokes are as heavy as the lines around it, so its weight does not give it away. */
@@ -526,44 +522,46 @@ export function draw(recipe: Recipe, letters: Glyph[]): Design {
   ;({ mandala, bel, jaal })[recipe.style](s)
   const a = s.a
 
-  const at = spread(s.slots, letters, r)
+  const seed = `${recipe.seed}/${recipe.style}`
+  const at = spread(s.slots, letters, seed)
   const spots: Spot[] = []
-  const used = letters.map((l) => l.text.toUpperCase()).join('') + letters.map((l) => l.text).join('')
-  const fair = SMALL.filter((m) => ![...m.like].some((ch) => used.includes(ch)))
+  const used = letters.map((l) => l.text.toUpperCase() + l.text).join('')
   const size = [1, 0.88, 0.76]
   const lean = [0.12, 0.35, 0.75][recipe.level]
-  let last = -1
+  // every place has its own dice, so changing one leaves the others alone
+  const choice = s.slots.map((_, i) => new Rng(`${seed}/place ${i}`).shuffle(SMALL))
   s.slots.forEach((slot, i) => {
     a.part = slot.part
+    const own = new Rng(`${seed}/filling ${i}`)
     const k = at.indexOf(i)
     if (k < 0) {
-      let m = r.int(0, fair.length - 1)
-      if (m === last) m = (m + 1) % fair.length
-      last = m
-      fair[m].draw(a, slot.f.sub(0, 0, r.range(-0.12, 0.12), Math.min(slot.h, slot.w) * 0.96, r.chance(0.5) ? 1 : -1))
-      corners(a, slot, r, recipe.level)
+      const m = choice[i].find((x) => x !== choice[i - 1]?.[0] && ![...x.like].some((ch) => used.includes(ch))) ?? SMALL[3]
+      m.draw(a, slot.f.sub(0, 0, own.range(-0.12, 0.12), Math.min(slot.h, slot.w) * 0.96, own.chance(0.5) ? 1 : -1))
+      corners(a, slot, own, recipe.level)
       return
     }
     const g = letters[k]
     const h = Math.min(slot.h, slot.w / g.wide) * (plain(g) ? size[recipe.level] : 1.06 - recipe.level * 0.06)
-    const f = slot.f.sub(0, 0, r.range(-lean, lean), h, recipe.thumbLeft ? -1 : 1)
+    const f = slot.f.sub(0, 0, own.range(-lean, lean), h, recipe.thumbLeft ? -1 : 1)
     a.letter = k
     a.fill(...inked(g.shape.map((c) => f.map(c)), plain(g)))
     a.letter = undefined
     spots.push({ letter: k, c: slot.f.o, r: Math.max(slot.h, slot.w) * 0.62 })
-    corners(a, slot, r, recipe.level)
+    corners(a, slot, own, recipe.level)
   })
 
   // nothing is drawn past the edge of the hand
   s.a.marks = [...s.a.marks.filter((m) => m.part !== 'palm'), ...trimmed(s.a.marks.filter((m) => m.part === 'palm'))]
 
   // the hand is not a machine: lines waver a little, and no two are equally thick
-  const nx = noise2(r.int(1, 1e6)), ny = noise2(r.int(1, 1e6))
+  const hand = new Rng(`${seed}/line`)
+  const nx = noise2(hand.int(1, 1e6)), ny = noise2(hand.int(1, 1e6)), nw = noise2(hand.int(1, 1e6))
+  const press = (p: P) => 1 + nw(p[0] / 9, p[1] / 9) * 0.13
   const waver = (p: P): P => [p[0] + nx(p[0] / 26, p[1] / 26) * 1.5, p[1] + ny(p[0] / 26, p[1] / 26) * 1.5]
   const mirror = (p: P): P => (recipe.thumbLeft ? [1000 - p[0], p[1]] : p)
   const move = (p: P) => mirror(waver(p))
   const marks: Mark[] = a.marks.map((m) =>
-    m.k === 'line' ? { ...m, p: m.p.map(move), w: m.w * r.range(0.9, 1.12) } : m.k === 'dot' ? { ...m, c: move(m.c), r: m.r * r.range(0.86, 1.16) } : { ...m, p: m.p.map((c) => c.map(move)) },
+    m.k === 'line' ? { ...m, p: m.p.map(move), w: m.w * press(m.p[0]) } : m.k === 'dot' ? { ...m, c: move(m.c), r: m.r * press(m.c) } : { ...m, p: m.p.map((c) => c.map(move)) },
   )
   spots.sort((x, y) => x.letter - y.letter)
   for (const spot of spots) spot.c = move(spot.c)

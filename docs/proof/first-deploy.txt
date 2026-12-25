@@ -1,0 +1,24 @@
+Deploying to App "hide-and-henna"
+-> Uploading files
+OK Files uploaded in 0.5s
+
+DeploymentID ootgujseto created in Environment preview!
+  Visit:    URL Pending
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/hide-and-henna/deployments/preview/ootgujseto
+The deployment URL will be shown once the deployment completes.
+  -> Queued...
+  -> In progress...
+  OK Migrations applied in 24s (1 applied)
+  OK Built in 11s
+  OK Deployed in 8.5s
+  OK Deployment succeeded! (46s)
+
+DeploymentID ootgujseto created in Environment preview!
+  Visit:    https://preview-4r3m--hide-and-henna.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/hide-and-henna/deployments/preview/ootgujseto
+A new URL can take up to a minute to reach every edge location, so the first visitors may see intermittent errors. No action is needed.
+OK Backend READY on branch source-upload: 1 migration applied (ACCOUNT00_hunts); /health answers 200 after 1s
+OK https://preview-4r3m--hide-and-henna.amplify.app answers 200 after 9s
+Warning: Security lint NOT run: row level security on the migrated tables was not checked.
+  Why: The lint runs psql in the local backend image, and this machine has no verified one. Set AWS_AMPLIFY_LINT_PULL=1 to let a deploy pull it, or set AWS_AMPLIFY_PSQL_BIN to a psql 16+ on this machine.
+  Run it: aws amplifygen3 db lint --env preview

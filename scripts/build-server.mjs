@@ -11,7 +11,7 @@ await build({
   target: 'node22',
   external: ['pg', '@aws-amplifygen3/db-js', '@electric-sql/pglite'],
   banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
-  loader: { '.wasm': 'binary' },
+  loader: { '.wasm': 'binary', '.html': 'text' },
   logLevel: 'info',
   plugins: [{
     name: 'harfbuzz-inside',

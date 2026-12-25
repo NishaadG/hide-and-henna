@@ -2,6 +2,8 @@ node_modules/
 dist/
 server-dist/
 server/fonts.gen.ts
+web/src/latin.gen.ts
+web/public/tracker/vision_wasm_internal.*
 /.amplify/
 .secrets/
 amplify.local.json

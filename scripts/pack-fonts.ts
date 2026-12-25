@@ -50,6 +50,15 @@ const out = FONTS.map(([script, pkg, file]) => {
   console.log(script.padEnd(11), Math.round(font.length / 1024), 'KB')
   return `  ${JSON.stringify(script)}: '${font.toString('base64')}',`
 })
-const wasm = readFileSync('node_modules/harfbuzzjs/dist/harfbuzz.wasm')
 writeFileSync('server/fonts.gen.ts', `// Made by scripts/pack-fonts.ts\nexport const FONTS: Record<string, string> = {\n${out.join('\n')}\n}\n`)
-console.log('harfbuzz.wasm', Math.round(wasm.length / 1024), 'KB')
+
+// English letters also travel with the page, so typing never waits for the server
+const { glyphs } = await import('../server/glyphs.ts')
+const latin = glyphs('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')!
+const short = latin.map((g) => ({ text: g.text, wide: +g.wide.toFixed(3), shape: g.shape.map((c) => c.map(([x, y]) => [+x.toFixed(3), +y.toFixed(3)])) }))
+writeFileSync('web/src/latin.gen.ts', `// Made by scripts/pack-fonts.ts\nimport type { Glyph } from '../../shared/design.ts'\nexport const LATIN = ${JSON.stringify(short)} as unknown as Glyph[]\n`)
+
+// the hand tracker runs from our own address, so no other company sees a visitor
+const { copyFileSync, mkdirSync } = await import('node:fs')
+mkdirSync('web/public/tracker', { recursive: true })
+for (const f of ['vision_wasm_internal.js', 'vision_wasm_internal.wasm']) copyFileSync(`node_modules/@mediapipe/tasks-vision/wasm/${f}`, `web/public/tracker/${f}`)

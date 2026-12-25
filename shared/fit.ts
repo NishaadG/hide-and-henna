@@ -26,7 +26,7 @@ interface Guides {
   at: P[]
 }
 
-export function guides(j: P[], widths: number[] = HALF, side = 1): Guides {
+export function guides(j: P[], widths: number[] = HALF, side = 1, wrist = 148): Guides {
   const at: P[] = [], part: Part[] = []
   const put = (p: P, on: Part) => (at.push(p), part.push(on))
   const unit = dist(j[5], j[17]) / PALM_WIDTH
@@ -53,10 +53,10 @@ export function guides(j: P[], widths: number[] = HALF, side = 1): Guides {
   palm(from(j[17], -48, 20))
   palm(from(lerp(j[17], j[0], 0.45), -92, 0))
   palm(from(j[5], 48, 20))
-  palm(from(j[0], -148, 0))
-  palm(from(j[0], 148, 0))
-  palm(from(j[0], -148, 270))
-  palm(from(j[0], 148, 270))
+  palm(from(j[0], -wrist, 0))
+  palm(from(j[0], wrist, 0))
+  palm(from(j[0], -wrist, 270))
+  palm(from(j[0], wrist, 270))
   palm(from(j[0], 0, 270))
   return { at, part }
 }
@@ -100,10 +100,10 @@ export class Fit {
     })
   }
 
-  /** The same marks on another hand. `width` widens or narrows the fingers. */
-  on(joints: P[], width = 1): { marks: Mark[]; unit: number } {
+  /** The same marks on another hand. `width` widens or narrows the fingers, `wrist` is half the wrist in hand units. */
+  on(joints: P[], width = 1, wrist = 148): { marks: Mark[]; unit: number } {
     const side = handed(joints)
-    const g = guides(joints, HALF.map((h) => h * width), side).at
+    const g = guides(joints, HALF.map((h) => h * width), side, wrist).at
     const unit = dist(joints[5], joints[17]) / PALM_WIDTH
     const marks = this.runs.map(({ m, own, w, n }) => {
       const pts: P[] = new Array(n)

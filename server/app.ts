@@ -6,7 +6,8 @@ import { draw, STYLES, type Spot, type Style } from '../shared/design.ts'
 import type { Part } from '../shared/art.ts'
 import { toDrawing } from '../shared/paths.ts'
 import type { Db } from './db.ts'
-import { glyphs, split } from './glyphs.ts'
+import { split } from '../shared/split.ts'
+import { glyphs } from './glyphs.ts'
 
 export const LIMITS = { letters: 14, note: 280, sender: 40, days: 60, wrongInARow: 3, waitSeconds: 5, hintSeconds: 30 }
 
