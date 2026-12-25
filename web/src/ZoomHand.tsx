@@ -76,8 +76,8 @@ export function ZoomHand({ drawing, tone, thumbLeft, rings, onTap, miss, label }
   }, [place, view])
 
   const paintRings = useCallback(() => {
-    const c = marks.current!, dpr = Math.min(2.5, devicePixelRatio || 1)
-    const { k, ox, oy } = place()
+    const c = marks.current!, { k, ox, oy, W } = place()
+    const dpr = c.width / W || 1
     const x = c.getContext('2d')!
     x.setTransform(1, 0, 0, 1, 0, 0)
     x.clearRect(0, 0, c.width, c.height)
@@ -109,8 +109,10 @@ export function ZoomHand({ drawing, tone, thumbLeft, rings, onTap, miss, label }
   }, [rings, paths, place, cross])
 
   const paint = useCallback((crisp: boolean) => {
-    const c = main.current!, x = c.getContext('2d')!, dpr = Math.min(2.5, devicePixelRatio || 1)
-    const { k, ox, oy, fit } = place()
+    const c = main.current!, x = c.getContext('2d')!
+    const { k, ox, oy, fit, W } = place()
+    // taken from the canvas and not from the screen, which can change when a window moves to another monitor
+    const dpr = c.width / W || 1
     x.setTransform(1, 0, 0, 1, 0, 0)
     x.clearRect(0, 0, c.width, c.height)
     if (crisp) {
