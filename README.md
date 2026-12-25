@@ -2,7 +2,7 @@
 
 Type a name and it disappears into a mehndi pattern, one letter at a time. Send the link and see how long they take to find it.
 
-**Try it: https://preview-4r3m--hide-and-henna.amplify.app** or go straight to [a hunt that is waiting for you](https://preview-4r3m--hide-and-henna.amplify.app/h/demo).
+**Try it: https://hide-and-henna.amplify.app** or go straight to [a hunt that is waiting for you](https://hide-and-henna.amplify.app/h/demo).
 
 ![A name typed on the left, and on the right an open hand covered in mehndi with the letters hidden in it](docs/pictures/home.jpg)
 
