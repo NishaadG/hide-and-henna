@@ -133,7 +133,7 @@ export default function OnHand({ recipe, letters, onClose }: Props) {
       v.playsInline = v.muted = true
       v.srcObject = s
       await v.play()
-      setSay('Getting ready to find your hand. The first time takes a few seconds.')
+      setSay('Getting ready to find your hand. The first time this loads 12 MB.')
       await tracker()
       const steady = new Steady()
       let seen = 0
@@ -175,7 +175,7 @@ export default function OnHand({ recipe, letters, onClose }: Props) {
     stop()
     setMode('still')
     setSaved('')
-    setSay('Finding your hand. The first time takes a few seconds.')
+    setSay('Finding your hand. The first time this loads 12 MB.')
     try {
       const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' })
       const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height))

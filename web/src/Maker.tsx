@@ -62,12 +62,13 @@ export function Maker() {
 
   return (
     <>
-      <main className="maker">
+      <main>
+      <div className="maker">
         <section className="desk">
           <header>
             <p className="mark">Hide &amp; Henna</p>
             <h1>Hide a name in mehndi.</h1>
-            <p className="lead">A bride’s mehndi has the groom’s name hidden in it, and he has to find it. Hide any name here, send the link, and see how long they take.</p>
+            <p className="lead">A bride’s mehndi often hides the groom’s name, and he has to find it. Hide any name here, send the link, and see how long they take.</p>
           </header>
 
           <div className="ask">
@@ -119,7 +120,7 @@ export function Maker() {
           <HandCanvas design={design} tone={tone} ink={ink} thumbLeft={thumbLeft} show={show} redraw={`${seed}${style}${level}${thumbLeft}`}
             label={`An open ${thumbLeft ? 'left' : 'right'} hand covered in ${STYLE_NAMES[style]} mehndi${count ? `, with ${count} letters hidden in it` : ''}.`} />
         </div>
-      </main>
+      </div>
 
       <section className="try">
         <Ornament kind="crown" />
@@ -150,13 +151,14 @@ export function Maker() {
       <section className="facts">
         <div>
           <h2>Your photo stays with you.</h2>
-          <p>When you try a pattern on your own hand, your phone finds your fingers by itself. No picture is ever sent anywhere.</p>
+          <p>When you try a pattern on your own hand, your phone finds your fingers on its own. No picture is ever sent anywhere.</p>
         </div>
         <div>
           <h2>It can go on a real hand.</h2>
           <p>Print the pattern at the true size of your hand and trace it with a cone. The letters stay where they are, so the hunt works on skin too.</p>
         </div>
       </section>
+      </main>
       <footer>
         <Ornament kind="vine" />
         <p>Hidden names are deleted after 60 days. There are no accounts and no trackers.</p>

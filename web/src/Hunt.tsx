@@ -127,6 +127,7 @@ export default function Hunt({ id }: { id: string }) {
 
       {started && !reveal && (
         <section className="tray">
+          <h1 className="hidden">Find the {hunt.count} letters</h1>
           <p className="say" role="status">{wait > 0 ? `Hands off for ${wait} ${wait === 1 ? 'second' : 'seconds'}. Just look.` : say || 'Tap a letter when you see one.'}</p>
           <ol className="slots" aria-label={`${game!.found.length} of ${hunt.count} letters found`}>
             {slots.map((f, i) => <li key={i} className={f ? 'got' : ''}>{f ? f.text.toLocaleUpperCase() : ''}</li>)}

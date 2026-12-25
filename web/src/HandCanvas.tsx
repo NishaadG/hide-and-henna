@@ -111,7 +111,7 @@ export function HandCanvas({ design, tone, ink, thumbLeft, show, redraw, label }
   }, [sorted, design, tone, ink, thumbLeft, show, redraw])
 
   return (
-    <div className="hand" role="img" aria-label={label}>
+    <div className="hand" {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>
       <canvas ref={base} />
       <canvas ref={over} />
     </div>

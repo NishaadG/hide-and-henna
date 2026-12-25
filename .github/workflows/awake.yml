@@ -1,0 +1,15 @@
+# The free database goes to sleep after a week without visitors. One request a day keeps it up,
+# and the same request deletes hunts that are past their 60 days.
+name: keep awake
+on:
+  schedule:
+    - cron: '20 3 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl --fail --silent --show-error --retry 4 --retry-all-errors --retry-delay 20 "$SITE/api/health"
+        env:
+          SITE: ${{ vars.SITE }}

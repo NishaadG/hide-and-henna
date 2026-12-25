@@ -61,4 +61,8 @@ writeFileSync('web/src/latin.gen.ts', `// Made by scripts/pack-fonts.ts\nimport 
 // the hand tracker runs from our own address, so no other company sees a visitor
 const { copyFileSync, mkdirSync } = await import('node:fs')
 mkdirSync('web/public/tracker', { recursive: true })
-for (const f of ['vision_wasm_internal.js', 'vision_wasm_internal.wasm']) copyFileSync(`node_modules/@mediapipe/tasks-vision/wasm/${f}`, `web/public/tracker/${f}`)
+const from = 'node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal'
+copyFileSync(`${from}.js`, 'web/public/tracker/vision_wasm_internal.js')
+// the host does not compress .wasm files, so it is done here: a third of the wait on a phone
+const { gzipSync } = await import('node:zlib')
+writeFileSync('web/public/tracker/vision_wasm_internal.bin', gzipSync(readFileSync(`${from}.wasm`), { level: 9 }))

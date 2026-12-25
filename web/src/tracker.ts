@@ -18,7 +18,10 @@ function realGraphics() {
 export function tracker() {
   return (ready ??= (async () => {
     const { HandLandmarker } = await import('@mediapipe/tasks-vision')
-    const files = { wasmLoaderPath: '/tracker/vision_wasm_internal.js', wasmBinaryPath: '/tracker/vision_wasm_internal.wasm' }
+    const packed = await fetch('/tracker/vision_wasm_internal.bin')
+    if (!packed.ok || !packed.body) throw new Error('the hand finder could not be loaded')
+    const wasm = await new Response(packed.body.pipeThrough(new DecompressionStream('gzip')), { headers: { 'content-type': 'application/wasm' } }).blob()
+    const files = { wasmLoaderPath: '/tracker/vision_wasm_internal.js', wasmBinaryPath: URL.createObjectURL(wasm) }
     const make = (delegate: 'GPU' | 'CPU') =>
       HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: '/tracker/hand_landmarker.task', delegate }, runningMode: 'IMAGE', numHands: 1, minHandDetectionConfidence: 0.4, minTrackingConfidence: 0.5 })
     return realGraphics() ? make('GPU').catch(() => make('CPU')) : make('CPU')
